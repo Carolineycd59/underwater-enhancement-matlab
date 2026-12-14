@@ -1,0 +1,15 @@
+data/
+results/
+baseline/
+my_output/
+step*/input/
+step*/output/
+step*/details/
+*.asv
+*.mat
+*.jpg
+*.png
+*.doc*
+*.pdf
+*.log
+*.zip
