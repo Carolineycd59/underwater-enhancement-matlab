@@ -8,17 +8,15 @@ for k=1:numel(list)
     [~,name]=fileparts(list(k).name);
     id=extractBefore(string(name),"_input");
     I=imread(fullfile(list(k).folder,list(k).name));
-    old=imread(fullfile(uw_baseline(root),'results',name,'final.png'));
     if quick
         J=im2uint8(uw_balance(im2single(I)));
     else
         J=imread(fullfile(root,'results',name,'final.png'));
     end
-    paper=imread(fullfile(root,'data','SQUID_paper',id+"_output_img.jpg"));
-    images={I,old,J,paper};
-    thumb=[]; scores=nan(1,4);
+    images={I,J};
+    thumb=[]; scores=nan(1,2);
     S=load(fullfile(root,'data','gray_patches',id+"_params.mat"),'data');
-    for j=1:4
+    for j=1:2
         A=images{j};
         thumb=[thumb imresize(A,[156 234])]; %#ok<AGROW>
         if isempty(S.data), continue; end
@@ -48,17 +46,15 @@ for k=1:numel(list)
         scores(j)=mean(degrees,'all','omitnan');
     end
     grid=[grid;thumb;255*ones(3,size(thumb,2),3,'uint8')]; %#ok<AGROW>
-    rows(end+1,:)={id,numel(S.data),scores(1),scores(2),scores(3),scores(4)}; %#ok<AGROW>
+    rows(end+1,:)={id,numel(S.data),scores(1),scores(2)}; %#ok<AGROW>
 end
-T=cell2table(rows,'VariableNames',{'ID','Charts','Input_deg','V2_deg','V3_deg','Paper_deg'});disp(T)
-disp(mean(T{:,3:6},1,'omitnan'))
+T=cell2table(rows,'VariableNames',{'ID','Charts','Input_deg','Enhanced_deg'});disp(T)
+disp(mean(T{:,3:4},1,'omitnan'))
 dest=fullfile(root,'results');
 if quick, dest=fullfile(root,'results','quick'); if ~isfolder(dest),mkdir(dest);end,end
-imwrite(grid,fullfile(dest,'compare_versions.jpg'),'Quality',94);
+imwrite(grid,fullfile(dest,'gray_pairs.jpg'),'Quality',94);
 writetable(T,fullfile(dest,'gray_check.csv'));
 if ~isempty(crops)
     imwrite(imtile(crops,'GridSize',[NaN 4]),fullfile(dest,'patch_locations.png'));
 end
 end
-
-

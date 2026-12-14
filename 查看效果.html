@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQUID 水下图像观察台</title>
+<style>body{margin:auto;max-width:1180px;padding:1rem;background:#081c27;color:#e7f5fc;font:16px system-ui,"Microsoft YaHei"}nav,header,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}h1{font-size:23px;margin-right:auto}button,select,a{background:#123344;border:1px solid #427389;color:white;border-radius:6px;padding:8px;cursor:pointer;text-decoration:none;font:inherit;max-width:100%}button:hover,a:hover,button[aria-pressed=true]{background:#85ebd0;color:#102833}#thumbs{display:grid;grid-template-columns:repeat(9,1fr);margin-bottom:16px}#thumbs button{padding:3px}img{display:block;width:100%}main{position:relative;max-width:100vh;margin:14px auto;cursor:ew-resize;touch-action:none;user-select:none;aspect-ratio:1369/914}main img{position:absolute;height:100%;object-fit:contain;pointer-events:none;background:#102833}#line{position:absolute;top:0;bottom:0;border-left:2px solid white;box-shadow:0 0 4px #000}input{flex:1;accent-color:#65d4b8}p{color:#add6e3;font-size:14px}footer{justify-content:center}@media(max-width:800px){#thumbs{grid-template-columns:repeat(5,1fr)}body{font-size:13px}}</style>
+<header><h1>水下图像增强 · <span id="id"></span></h1><button id="prev">上一张</button><button id="next">下一张</button></header>
+<nav id="thumbs"></nav>
+<nav><label>左侧 <select id="a"></select></label><label>右侧 <select id="b"></select></label><button id="all">原图与最终</button><a id="sheet" target="_blank">五步全览</a></nav>
+<p>点击步骤对照该步输入和输出，两个下拉框也可以任意搭配 16 个观察层。拖动画面或滑块比较。</p><nav id="steps"></nav>
+<main id="view"><img id="right"><img id="left"><div id="line"></div></main>
+<footer><a target="_blank" id="l">左图原尺寸</a><input type="range" id="split" aria-label="分界线"><a target="_blank" id="r">右图原尺寸</a></footer>
+<p>观察层用于解释算法，图像灰度的含义随所选层变化。频谱、滤波器等示意图与实景的坐标不同。原图来自 SQUID，Berman 等，2021。</p>
+<script>
+const ids=["RGT_3008", "RGT_3158", "RGT_3204", "RGT_4376", "RGT_4485", "RGT_4491", "RGT_5450", "RGT_5469", "RGT_5478"], opt=[["原图", "original.jpg"], ["step1　灰度变换与颜色补偿", "step1_灰度变换与颜色补偿/output.png"], ["step2　空域平滑", "step2_空域平滑/output.png"], ["step3　频域光照校正", "step3_频域光照校正/output.png"], ["step4　直方图均衡化", "step4_直方图均衡化/output.png"], ["step5　空域锐化", "step5_空域锐化/output.png"], ["1 · Lab 色轴校正", "step1_灰度变换与颜色补偿/details/chroma_corrected.png"], ["1 · 弱通道补偿", "step1_灰度变换与颜色补偿/details/compensated.png"], ["1 · 分位拉伸", "step1_灰度变换与颜色补偿/details/stretch.png"], ["2 · 高斯平滑明度", "step2_空域平滑/details/gaussian.png"], ["2 · 平滑权重，越暗越保留原边缘", "step2_空域平滑/details/weight.png"], ["3 · 估计光照", "step3_频域光照校正/details/illumination.png"], ["3 · 低通滤波器中心区域", "step3_频域光照校正/details/lowpass.png"], ["3 · 中频响应，灰色为零附近", "step3_频域光照校正/details/midband.png"], ["3 · 镜像扩展后的对数幅度谱", "step3_频域光照校正/details/spectrum.png"], ["3 · 轮廓增强权重", "step3_频域光照校正/details/structure_weight.png"], ["4 · 色度增益显示图", "step4_直方图均衡化/details/chroma_gain.png"], ["4 · 均衡混合权重", "step4_直方图均衡化/details/clahe_weight.png"], ["4 · 色域保留比例，白色表示无需缩减", "step4_直方图均衡化/details/gamut_weight.png"], ["4 · 全局均衡对照", "step4_直方图均衡化/details/global_equalized.png"], ["4 · 局部均衡明度", "step4_直方图均衡化/details/local_equalized.png"], ["5 · 锐化增量，灰色为零附近", "step5_空域锐化/details/detail.png"]], $=x=>document.getElementById(x);
+let i=3;
+function render(){
+let root='examples/'+ids[i]+'/';$('id').textContent=ids[i];
+for(let [s,img,url] of [['a','left','l'],['b','right','r']]){
+ let [name,path]=opt[$(s).value]; $(img).src=$(url).href=root+path;$(img).alt=name;
+}
+$('sheet').href=root+'stages.png';
+[...$('thumbs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+}
+function pair(a,b){$('a').value=a;$('b').value=b;render()}
+function change(k){i=(k+ids.length)%ids.length;render()}
+for(let s of ['a','b']){opt.forEach(([label],k)=>$(s).add(new Option(label,k)));$(s).onchange=render}
+ids.forEach((name,k)=>{let b=document.createElement('button');b.innerHTML='<img src="examples/'+name+'/original.jpg" alt="">'+name.slice(4);b.onclick=()=>change(k);$('thumbs').append(b)})
+for(let k=1;k<=5;k++){let b=document.createElement('button');b.textContent=opt[k][0];b.onclick=()=>pair(k-1,k);$('steps').append(b)}
+$('prev').onclick=()=>change(i-1);$('next').onclick=()=>change(i+1);$('all').onclick=()=>pair(0,5);
+function split(){let v=$('split').value;$('left').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('line').style.left=v+'%'}
+$('split').oninput=split;let view=$('view');
+function drag(e){let rect=view.getBoundingClientRect();$('split').value=(e.clientX-rect.left)*100/rect.width;split()}
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag(e)};view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))drag(e)};
+document.onkeydown=e=>{if(e.target.matches('input,select'))return;if(e.key=='ArrowRight')change(i+1);if(e.key=='ArrowLeft')change(i-1)};
+pair(0,5);split()
+</script></html>

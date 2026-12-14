@@ -13,3 +13,6 @@ step*/details/
 *.pdf
 *.log
 *.zip
+!examples/**/*.jpg
+!examples/**/*.png
+旧版/

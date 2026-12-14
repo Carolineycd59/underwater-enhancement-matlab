@@ -11,6 +11,11 @@ for j=1:(1+logical(includePaper))
         file="RGT_"+n+endings(j);
         path=fullfile(dest,file);
         if isfile(path), continue; end
+        local=fullfile(root,'examples',"RGT_"+n,'original.jpg');
+        if j==1 && isfile(local)
+            copyfile(local,path);
+            continue
+        end
         tmp=[tempname(dest) '.jpg'];
         websave(tmp,[base char(file)],weboptions('Timeout',60));
         info=imfinfo(tmp);
