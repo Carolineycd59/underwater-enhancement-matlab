@@ -8,6 +8,7 @@ for c=[1 3]
     loss=max(0,(mu(2)-mu(c))/max(mu(2),0.01));
     A(:,:,c)=I(:,:,c)+0.45*loss.*I(:,:,2).*(1-I(:,:,c));
 end
+% 观察层 · 图 1-3 弱通道补偿后的 RGB 图
 diag.compensated=A;
 % 每通道用稳健分位数确定黑白点。限制最小跨度，防止在纯水区过度拉伸。
 B=A;
@@ -19,6 +20,7 @@ for c=1:3
     if hi-lo<0.025, B(:,:,c)=p; continue; end
     B(:,:,c)=min(1,max(0,(p-lo)/span));
 end
+% 观察层 · 图 1-3 各通道分位数拉伸结果
 diag.stretch=B;
 % 留少量原始水色，按主体亮度调节幂律，压制高光溢出。
 mix=0.86*B+0.14*A;
@@ -58,5 +60,6 @@ ac=28*tanh(ac/28); bc=38*tanh(bc/38);
 lab(:,:,2)=a+cast*(ac-a);
 lab(:,:,3)=b+cast*(bc-b);
 out=min(1,max(0,lab2rgb(lab)));
+% 观察层 · 图 1-4 经过色轴校正的 RGB 图，偏色很弱时直接返回幂律变换结果
 diag.chroma_corrected=out;
 end

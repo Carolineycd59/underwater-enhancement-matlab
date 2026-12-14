@@ -1,8 +1,10 @@
 function [out,diag]=uw_equalize(I)
 lab=rgb2lab(I); L=lab(:,:,1)/100;
 % 全局均衡化仅作对照。局部增强与原亮度融合，避免放大水体中的噪点。
+% 观察层 · 图 4-1 全局均衡明度，仅供对照
 diag.global_equalized=histeq(L,256);
 C=adapthisteq(L,'NumTiles',[8 8],'ClipLimit',0.009,'NBins',256);
+% 观察层 · 图 4-1 局部均衡明度，尚未与输入混合
 diag.local_equalized=C;
 % 平坦水域减少直方图均衡的强度，保留有纹理前景的局部对比。
 smooth=imgaussfilt(L,1.5);
@@ -34,7 +36,9 @@ gain=1+0.40*active.*room.*safe.*confidence./(1+(chroma/32).^3);
 % 弱色度以小幅收缩为主，避免把灰卡或噪声染色。
 gain=gain-0.27*max(0,1-chroma/15);
 lab(:,:,2)=a.*gain; lab(:,:,3)=b.*gain;
+% 观察层 · 图 4-3 色度增益线性映射到灰度范围，亮处增益较大
 diag.chroma_gain=min(1,max(0,(gain-0.73)/0.67));
+% 观察层 · 图 4-3 局部均衡权重，亮处采用更多均衡结果
 diag.clahe_weight=w;
 % 在线性 RGB 中，以相同亮度的中性灰为起点，沿颜色向量寻找可用范围。
 % 给后续锐化预留暗端与亮端空间，避免简单截断单通道导致色相跳变。
@@ -45,6 +49,7 @@ diff=rgb-gray;
 lo=0.955*gray./max(1e-7,-min(diff,[],3));
 hi=0.98*(1-gray)./max(1e-7,max(diff,[],3));
 t=min(1,min(lo,hi));
+% 观察层 · 图 4-4 色域保留比例，白色表示无需缩减
 diag.gamut_weight=t;
 linear=min(1,max(0,gray+t.*diff));
 out=12.92*linear; idx=linear>0.0031308;

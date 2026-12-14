@@ -2,6 +2,44 @@
 
 用五个可单独调用的函数，逐步处理水下照片的蓝绿色偏、亮度起伏与低对比度。每步保存输入、输出和诊断图。MATLAB R2022b、Image Processing Toolbox，CPU 可运行，无需 OpenCV、深度学习模型或 GPU。
 
+## 观察层代码与报告图号
+
+点击下表文件名可跳到对应的 MATLAB 代码行。各步骤将观察层写入 diag，由 [run_underwater.m](run_underwater.m) 统一保存。以 [沉船照片](examples/RGT_4376/) 为例，展开各步骤的「查看观察层」即可看图。程序在步骤间传递浮点图像，显示用的灰度映射仅用于观察。
+
+| 步骤 | 观察层及代码位置 | 报告图号与读图方法 |
+|---|---|---|
+| 1 | [compensated.png](step1_灰度变换与颜色补偿/uw_balance.m#L12) | 图 1-3 弱通道补偿后的 RGB 图 |
+| 1 | [stretch.png](step1_灰度变换与颜色补偿/uw_balance.m#L24) | 图 1-3 各通道分位数拉伸结果 |
+| 1 | [chroma_corrected.png](step1_灰度变换与颜色补偿/uw_balance.m#L64) | 图 1-4 经过色轴校正的 RGB 图，偏色很弱时直接返回幂律变换结果 |
+| 2 | [gaussian.png](step2_空域平滑/uw_denoise.m#L14) | 图 2-1 高斯平滑后的归一化明度 |
+| 2 | [weight.png](step2_空域平滑/uw_denoise.m#L16) | 图 2-1、2-3 平滑混合权重，越暗保留的原始明度越多 |
+| 3 | [midband.png](step3_频域光照校正/uw_flatfield.m#L32) | 图 3-4 两个低通结果之差，中灰为零，亮为正，暗为负 |
+| 3 | [structure_weight.png](step3_频域光照校正/uw_flatfield.m#L34) | 图 3-4 轮廓增强权重，亮处附加增强较强 |
+| 3 | [illumination.png](step3_频域光照校正/uw_flatfield.m#L38) | 图 3-3 低频分量经指数变换还原的光照估计 |
+| 3 | [spectrum.png](step3_频域光照校正/uw_flatfield.m#L40) | 图 3-1 镜像扩展后中心化的对数幅度谱，滤波保留复数频谱 |
+| 3 | [lowpass.png](step3_频域光照校正/uw_flatfield.m#L42) | 图 3-2 高斯低通滤波器中心窗口，越亮表示通过比例越高 |
+| 4 | [global_equalized.png](step4_直方图均衡化/uw_equalize.m#L5) | 图 4-1 全局均衡明度，仅供对照 |
+| 4 | [local_equalized.png](step4_直方图均衡化/uw_equalize.m#L8) | 图 4-1 局部均衡明度，尚未与输入混合 |
+| 4 | [chroma_gain.png](step4_直方图均衡化/uw_equalize.m#L40) | 图 4-3 色度增益线性映射到灰度范围，亮处增益较大 |
+| 4 | [clahe_weight.png](step4_直方图均衡化/uw_equalize.m#L42) | 图 4-3 局部均衡权重，亮处采用更多均衡结果 |
+| 4 | [gamut_weight.png](step4_直方图均衡化/uw_equalize.m#L53) | 图 4-4 色域保留比例，白色表示无需缩减 |
+| 5 | [detail.png](step5_空域锐化/uw_sharpen.m#L10) | 图 5-1、5-3 锐化增量放大四倍后平移至中灰，亮为加亮，暗为压暗 |
+
+### 报告补充插图
+
+在工程根目录运行下列命令。[make_report_figures.m](make_report_figures.m) 读取批处理结果，补图保存在 results/report_figures。重复运行会更新同名结果。
+
+~~~matlab
+prepare_squid(false)
+run_batch
+make_report_figures
+~~~
+
+- 图 1-2 对照 3008 校正前后的 RGB 直方图。表 1-1 另需 SQUID 的 data/gray_patches/RGT_5450_params.mat，缺少时跳过灰块采样。
+- 图 2-3 和图 5-3 取输入输出各通道绝对差的最大值，放大 12 倍显示。
+- 图 3-2 重算 4376 和 3158 的频谱，核对已保存的频谱及低通窗口，再用相同尺度显示滤波前后的频谱中心。报告采用 4376。
+- 图 4-1 和图 4-2 分别展示输入明度、全局均衡与局部均衡结果及对应直方图。报告采用 3008。
+
 ## 九张实拍样图
 
 点击左侧编号进入单图目录，展开每步的「查看观察层」可直接查看滤波权重、频谱、色度增益等 16 张诊断图。右列左半为原图，右半为最终效果。下载仓库后用浏览器打开 **查看效果.html**，可以拖动分界线比较任意两个步骤或观察层。

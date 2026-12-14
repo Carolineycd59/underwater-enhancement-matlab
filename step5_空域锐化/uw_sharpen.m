@@ -6,5 +6,6 @@ detail=sign(D).*max(abs(D)-0.005,0);
 boost=0.075*tanh(1.15*detail/0.075);
 lab(:,:,1)=100*min(1,max(0,L+boost));
 out=min(1,max(0,lab2rgb(lab)));
+% 观察层 · 图 5-1、5-3 锐化增量放大四倍后平移至中灰，亮为加亮，暗为压暗
 diag.detail=min(1,max(0,0.5+4*boost));
 end
