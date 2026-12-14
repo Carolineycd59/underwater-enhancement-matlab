@@ -32,6 +32,7 @@ montage(frames,'Size',[2 3])
 ```matlab
 prepare_squid(false)  % 仅从作者网站获取 9 张 RGB 网页图
 run_batch             % 在仓库目录生成各步图像与 results/all_steps.csv
+measure_stages        % 分别比较第 3、4 步的输入和输出，写入 stage_metrics.csv
 run_ablation          % 第 3、4 步各选 V2 或 V3，生成 36 条记录
 review_v3             % 固定区域色度、对比度、端点像素比例
 compare_casts         % 三处局部色轴中位数
@@ -43,6 +44,8 @@ compare_casts         % 三处局部色轴中位数
 
 ## 指标解读
 
+- stage_metrics.csv 取自本次五步流程导出的 PNG。用第 2、3 步输出比较频域处理前后的固定框，用第 3、4 步输出比较均衡化前后的色度和通道端点比例。色度掩模固定在第 3 步结果上。没有对应测量的格子记为 NaN。
+- 下述版本对照另在最终输出上进行，和逐步评测采用不同的输入。metrics/gray_history.csv 是前期两次实验的归档数据，供核对灰阶角度。
 - GrayStd、Gradient 分别为灰度标准差和平均梯度幅值，采用 0–255 尺度。黑边按输入图的连通性识别。
 - ColorRegion 在第二版有效区域中固定 C* ≥ 10 的像素，ClipPct 记录任一通道为 0 或 255 的比例。色度增加不保证颜色准确。
 - MidStd 为四个固定区域内两尺度高斯滤波之差的标准差。HighStd 也包含真实细节。没有物理深度、透射率或无水真值。
